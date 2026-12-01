@@ -3,8 +3,6 @@ import { useArtists } from '~/composables/useArtist'
 
 useSeoMeta({ title: 'Kram Agency' })
 
-const { data: entries } = useArtists({ server: false, lazy: true })
-
 const title = useTemplateRef<HTMLElement>('title')
 useGsap(({ gsap, SplitText }) => {
   const titleEl = title.value
@@ -43,6 +41,8 @@ useGsap(({ gsap, SplitText }) => {
     split.revert()
   }
 })
+
+const { data: entries } = useArtists({ server: false, lazy: true })
 
 // Une fois la liste reçue, on demande les photos au navigateur
 watch(entries, (list) => {

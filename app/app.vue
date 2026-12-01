@@ -45,7 +45,7 @@ const footerIconClass = 'cursor-pointer transition-transform duration-75 hover:s
         ref="nav"
         data-anim="hero"
         aria-label="Navigation principale"
-        class="fixed left-1/2 z-100 flex max-w-full min-w-100 -translate-1/2 transform items-end justify-between px-8 py-4 transition delay-100 ease-in-out"
+        class="transition-top fixed left-1/2 z-100 flex max-w-full min-w-100 -translate-1/2 transform items-end justify-between px-8 py-4 duration-150 ease-in-out"
         :class="isHome ? 'top-[65%]' : 'top-[5%]'"
         :style="y !== 0 ? 'transform: translateY(-200px)' : ''"
       >
@@ -63,6 +63,7 @@ const footerIconClass = 'cursor-pointer transition-transform duration-75 hover:s
       <!-- Décor commun : fond animé + titre (les pages ont leur propre h1) -->
       <div aria-hidden="true" class="fixed inset-0 z-0 overflow-hidden bg-bg">
         <AnimatedBg :animated="IS_BG_ANIMATED" :bg-colors="bgColors" class="absolute inset-0" />
+        <div class="pointer-events-none absolute inset-0 bg-black/20" />
       </div>
 
       <NuxtPage />

@@ -1,6 +1,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-03',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
+  typescript: { typeCheck: false }, // la vérification des types reste faite par `pnpm check`
 
   modules: ['@nuxt/eslint', '@vueuse/nuxt', '@nuxthub/core', '@nuxt/ui'],
 
@@ -14,7 +15,11 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  ui: { colorMode: false },
+  ui: {
+    colorMode: false,
+    theme: { colors: ['primary'] }, // tu n'utilises que neutral/primary
+    experimental: { componentDetection: true },
+  },
 
   fonts: {
     families: [{ name: 'Inter', provider: 'google', weights: [400, 700] }],
@@ -23,6 +28,7 @@ export default defineNuxtConfig({
   // Icônes intégrées au bundle : aucune requête au chargement de la page
   icon: {
     clientBundle: { scan: true },
+    fallbackToApi: false, // les icônes viennent de @iconify-json/lucide, sans requête réseau
   },
 
   routeRules: {

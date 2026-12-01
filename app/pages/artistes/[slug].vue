@@ -107,7 +107,7 @@ const { copy } = useCopy()
         </div>
 
         <div class="flex h-56 w-full">
-          <LazyImageCarousel
+          <LazyImageMarquee
             :urls="artist.imgUrls"
             :alt="artist.name"
             :image-center="artist.imageCenter"

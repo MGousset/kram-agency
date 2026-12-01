@@ -33,16 +33,17 @@ function select(id: string) {
     </div>
 
     <!-- Miniatures : colonne à droite (desktop), défilement horizontal (mobile) -->
-    <ul v-if="videoIds.length > 1" class="flex flex-row gap-2 overflow-x-auto overflow-y-hidden">
+    <ul
+      v-if="videoIds.length > 1"
+      class="flex flex-row gap-2 overflow-x-auto overflow-y-hidden pt-2"
+    >
       <li v-for="(id, i) in videoIds" :key="id">
         <button
           type="button"
           :aria-label="`Lire la vidéo ${i + 1}`"
           :aria-current="id === currentId"
           class="block h-full w-32 overflow-hidden rounded-[5px] ring-2 transition"
-          :class="
-            id === currentId ? 'ring-primary-500' : 'opacity-70 ring-transparent hover:opacity-100'
-          "
+          :class="id === currentId ? 'teal-700' : 'opacity-70 ring-transparent hover:opacity-100'"
           @click="select(id)"
         >
           <img

@@ -1,42 +1,61 @@
 <script setup lang="ts">
-const { urls, alt } = defineProps<{
-  urls: string[]
-  alt: string
+import { defineProps, useTemplateRef } from 'vue'
+
+const props = defineProps<{
+  imageUrls: string[]
+  index?: number
 }>()
 
-const loadedByUrl = new Map<string, boolean>(urls.map((url) => [url, false]))
-const areAllImageLoaded = ref(false)
+const carousel = useTemplateRef('carousel')
+const activeIndex = ref(0)
 
-function setUrlReady(url: string): void {
-  loadedByUrl.set(url, true)
-
-  areAllImageLoaded.value = loadedByUrl.values().every((isImgLoaded) => isImgLoaded)
+function onSelect(index: number) {
+  activeIndex.value = index
 }
+
+function select(index: number, jump?: boolean) {
+  activeIndex.value = index
+
+  carousel.value?.emblaApi?.scrollTo(index, jump)
+}
+
+onMounted(() => {
+  select(props.index ?? activeIndex.value, true)
+})
 </script>
 
 <template>
-  <div class="h-full w-full">
-    <USkeleton v-show="!areAllImageLoaded" class="h-full w-full rounded-none" />
-    <UMarquee
-      v-show="areAllImageLoaded"
+  <div class="w-full">
+    <UCarousel
+      ref="carousel"
+      v-slot="{ item }"
+      :items="imageUrls"
+      arrows
+      loop
       :ui="{
-        content: 'gap-0! p-0',
-        root: `[--duration:60s] gap-0!`,
+        item: 'basis-full lg:basis-1/3',
       }"
-      :pause-on-hover="true"
-      :overlay="false"
-      :image-center="50"
-      class="h-full w-full"
+      class="mx-auto w-full"
+      @select="onSelect"
     >
-      <div v-for="(url, i) in urls" :key="i" class="h-full w-90">
-        <img
-          :src="url"
-          :alt="i < urls.length ? `${alt}, photo ${i + 1}` : ''"
-          :aria-hidden="i >= urls.length || undefined"
-          class="h-full w-90 object-cover"
-          @load="setUrlReady(url)"
-        />
+      <div>
+        <ImageWithSkeleton :src="item" />
       </div>
-    </UMarquee>
+    </UCarousel>
+
+    <div class="mx-auto hidden justify-between gap-1 overflow-x-auto pt-2 md:flex">
+      <button
+        v-for="(item, i) in imageUrls"
+        :key="item"
+        :alt="`Photo ${i + 1}`"
+        type="button"
+        class="aspect-square w-20 shrink-0 rounded-[5px] transition-opacity"
+        :class="i === activeIndex ? 'opacity-100' : 'opacity-50 hover:opacity-100'"
+        :aria-label="`Photo ${i + 1}`"
+        @click="select(i)"
+      >
+        <ImageWithSkeleton :src="item" />
+      </button>
+    </div>
   </div>
 </template>
