@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { formatEventDate } from '~/utils/date'
 
+import gsap from 'gsap'
+import { Flip } from 'gsap/Flip'
+
 const route = useRoute()
 const { data: event } = await useFetch(() => `/api/events/${route.params.slug}`)
 if (!event.value) {
@@ -22,7 +25,75 @@ async function openModalOnSelectedImage(i: number) {
   open.value = true
 }
 
-// TODO animate with GSAP
+const REORDER_EVERY = 2000 // ms
+
+// Ordre d'affichage = indices dans e.photos
+// Pas de mélange côté serveur : on évite une différence entre le HTML du serveur et le client
+const order = ref<number[]>(e.value.photos.slice(0, 6).map((_, i) => i))
+
+const grid = useTemplateRef<HTMLElement>('grid')
+const hovering = ref(false)
+const visibility = useDocumentVisibility()
+const motion = usePreferredReducedMotion()
+let tween: gsap.core.Timeline | undefined
+
+function swapTwo(list: number[]): number[] {
+  const next = [...list]
+  console.log(next)
+
+  if (next.length < 2) {
+    return next
+  }
+
+  const a = Math.floor(Math.random() * (next.length - 1))
+  let b = Math.floor(Math.random() * (next.length - 1))
+  if (b === a) {
+    if (a === next.length - 1) {
+      b = a - 1
+    } else {
+      b = a + 1
+    }
+  }
+
+  console.log(a, b)
+  ;[next[a], next[b]] = [next[b]!, next[a]!]
+
+  console.log(next)
+  return next
+}
+
+async function reorder() {
+  if (
+    !grid.value ||
+    open.value || // modale ouverte
+    hovering.value || // la souris est sur la grille : on ne déplace pas ce qu'elle vise
+    visibility.value !== 'visible' ||
+    motion.value === 'reduce' ||
+    tween?.isActive()
+  ) {
+    return
+  }
+
+  const state = Flip.getState(grid.value.querySelectorAll('[data-flip]'))
+  order.value = swapTwo(order.value)
+  await nextTick() // Vue a déplacé les éléments dans le DOM
+
+  tween = Flip.from(state, {
+    duration: 0.6,
+    ease: 'power3.inOut',
+    stagger: 0.03,
+  })
+}
+
+const { resume } = useIntervalFn(reorder, REORDER_EVERY, { immediate: false })
+
+onMounted(() => {
+  gsap.registerPlugin(Flip)
+  if (order.value.length > 1) {
+    resume()
+  }
+})
+onBeforeUnmount(() => tween?.kill())
 </script>
 
 <template>
@@ -67,16 +138,14 @@ async function openModalOnSelectedImage(i: number) {
 
       <section v-if="e.photos.length" class="mt-8">
         <h2 class="text-5xl">Photos</h2>
-        <div class="relative mt-4 grid grid-cols-2 gap-2 md:grid-cols-3">
-          <div
-            v-for="(url, i) in e.photos.slice(0, 6)"
-            :key="url"
-            @click="openModalOnSelectedImage(i)"
-          >
+        <div ref="grid" class="relative mt-4 grid grid-cols-2 gap-2 md:grid-cols-3">
+          <div v-for="i in order" :key="i" data-flip>
             <ImageWithSkeleton
-              :src="url"
+              v-if="e.photos[i]"
+              :src="e.photos[i]"
               :alt="`${e.name}, photo ${i + 1}`"
-              :is-interactive="true"
+              is-interactive
+              @click="openModalOnSelectedImage(i)"
             />
           </div>
         </div>

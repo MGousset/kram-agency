@@ -23,7 +23,6 @@ function onReady(): void {
 
   isLoaded.value = true
   emit('load')
-  console.log('loaded')
 }
 
 function error(): void {
